@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DD2F28" />
+    <title>Analytics — 24/7 Response Dashboard</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="/Logo%20%26%20Brand/Favicon.png"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ingest.css" />
+    <link rel="stylesheet" href="analytics.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-lockup">
+          <img
+            class="brand-logo"
+            src="/Logo%20%26%20Brand/Response%20Relief%20Logo%20CLEAR.png"
+            width="400"
+            height="72"
+            alt="NACS Foundation Response Relief"
+          />
+          <div class="brand-text">
+            <span class="brand-product-title">Response Dashboard</span>
+          </div>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/">Map</a>
+          <a href="/analytics" class="active">Analytics</a>
+          <a href="/ingest">Data Ingestion</a>
+          <a href="/media-kits">Media Kits</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="ingest-main analytics-main">
+      <h1>Store analytics</h1>
+      <p class="subtext">
+        Coverage and distribution metrics from confirmed locations. Data updates when you refresh
+        after new ingest.
+      </p>
+
+      <p id="analytics-status" class="subtext" aria-live="polite">Loading store data…</p>
+
+      <div id="analytics-error" class="alert alert-error" hidden></div>
+
+      <div id="analytics-root" hidden aria-live="polite"></div>
+    </main>
+
+    <script src="analytics.js"></script>
+  </body>
+</html>

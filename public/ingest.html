@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DD2F28" />
+    <title>Data Ingestion — 24/7 Response Dashboard</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="/Logo%20%26%20Brand/Favicon.png"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ingest.css" />
+    <script type="module">
+      import * as pdfjsLib from "/pdfjs/pdf.mjs";
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.mjs";
+      window.pdfjsLib = pdfjsLib;
+      window.pdfjsReady = true;
+      window.dispatchEvent(new Event("pdfjsready"));
+    </script>
+  </head>
+  <body>
+    <!-- Header — Response Relief logo (Logo & Brand) -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-lockup">
+          <img
+            class="brand-logo"
+            src="/Logo%20%26%20Brand/Response%20Relief%20Logo%20CLEAR.png"
+            width="400"
+            height="72"
+            alt="NACS Foundation Response Relief"
+          />
+          <div class="brand-text">
+            <span class="brand-product-title">Response Dashboard</span>
+          </div>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/">Map</a>
+          <a href="/analytics">Analytics</a>
+          <a href="/ingest" class="active">Data Ingestion</a>
+          <a href="/media-kits">Media Kits</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="ingest-main">
+      <div id="backend-warning" class="backend-warning" hidden role="alert">
+        <strong>Supabase is not connected on this server.</strong>
+        <span id="backend-warning-detail"></span>
+      </div>
+      <div class="workspace-tabs" role="tablist" aria-label="Ingestion workspaces">
+        <button class="workspace-tab active" id="workspace-tab-upload" data-workspace="upload" role="tab" aria-selected="true">
+          New Upload
+        </button>
+        <button class="workspace-tab" id="workspace-tab-history" data-workspace="history" role="tab" aria-selected="false">
+          Historical Uploads
+        </button>
+      </div>
+      <section class="workspace-panel active" id="workspace-upload" role="tabpanel">
+      <!-- Step Indicator -->
+      <div class="steps-bar" id="steps-bar">
+        <div class="step active" id="step-dot-1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Upload</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-dot-2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Processing</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-dot-3">
+          <div class="step-circle">3</div>
+          <div class="step-label">QA Review</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-dot-4">
+          <div class="step-circle">4</div>
+          <div class="step-label">Done</div>
+        </div>
+      </div>
+
+      <!-- ── STEP 1: Upload Form ── -->
+      <section class="step-panel active" id="panel-upload">
+        <div class="panel-card">
+          <h2>Upload Store List</h2>
+          <p class="subtext">
+            Drop a file. We'll auto-detect the retailer, banners, stores, and any offer text. You'll fill in missing logos and confirm details on the next step.
+          </p>
+
+          <form id="upload-form" novalidate>
+            <!-- Drop zone -->
+            <div class="form-group">
+              <div class="drop-zone" id="drop-zone">
+                <div class="drop-icon">📂</div>
+                <p class="drop-primary">Drag &amp; drop your file here</p>
+                <p class="drop-secondary">or <button type="button" class="link-btn" id="browse-btn">browse to upload</button></p>
+                <p class="drop-hint">XLSX, XLS, CSV, PDF, DOCX · Max 50 MB</p>
+                <input type="file" id="file-input" name="file" accept=".xlsx,.xls,.csv,.pdf,.docx,.doc" hidden />
+              </div>
+              <div class="file-preview" id="file-preview" hidden>
+                <span class="file-icon">📄</span>
+                <span id="file-name">—</span>
+                <span id="file-size">—</span>
+                <button type="button" class="remove-file-btn" id="remove-file">✕</button>
+              </div>
+            </div>
+
+            <!-- Advanced (hidden by default; the QA panel collects retailer + offer + logos) -->
+            <details class="advanced-toggle">
+              <summary>Advanced — pre-fill retailer, offer, or logo</summary>
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="brand">Retailer Name <span class="opt">(optional)</span></label>
+                  <input type="text" id="brand" name="brand" placeholder="e.g. Par Pacific, Casey's, Sheetz" autocomplete="off" />
+                  <small>If left blank, we'll guess from the file's banners or filename.</small>
+                </div>
+                <div class="form-group">
+                  <label for="logo-file">Fallback Logo <span class="opt">(optional)</span></label>
+                  <input
+                    type="file"
+                    id="logo-file"
+                    name="logo"
+                    accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,application/pdf,.pdf"
+                  />
+                  <div class="logo-preview-wrap" id="logo-preview-wrap" hidden>
+                    <img id="logo-preview-img" alt="Logo preview" />
+                    <button type="button" class="link-btn" id="logo-clear-btn">Remove logo</button>
+                  </div>
+                  <small class="logo-hint-file">Used only when a banner is missing a logo.</small>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="logoUrl">Logo image URL <span class="opt">(optional)</span></label>
+                <input type="url" id="logoUrl" name="logoUrl" placeholder="https://example.com/logo.png" />
+              </div>
+              <div class="form-group">
+                <label for="offer">Web Offer Text <span class="opt">(optional)</span></label>
+                <textarea id="offer" name="offer" rows="2" placeholder="e.g. Free any-size coffee for first responders"></textarea>
+              </div>
+            </details>
+
+            <div id="upload-error" class="alert alert-error" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="parse-btn">
+                Parse &amp; Preview
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ── STEP 2: Processing ── -->
+      <section class="step-panel" id="panel-processing">
+        <div class="panel-card center-panel">
+          <div class="processing-icon">⚙️</div>
+          <h2 id="processing-title">Parsing file…</h2>
+          <p id="processing-subtitle" class="subtext"></p>
+
+          <div class="progress-wrap" id="progress-wrap" hidden>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+            </div>
+            <p class="progress-label" id="progress-label">0 / 0 geocoded</p>
+          </div>
+
+          <div class="processing-stats" id="processing-stats" hidden>
+            <div class="stat"><span id="stat-parsed">—</span><small>parsed</small></div>
+            <div class="stat"><span id="stat-geocoded">—</span><small>geocoded</small></div>
+            <div class="stat"><span id="stat-flagged">—</span><small>flagged</small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STEP 3: QA Review ── -->
+      <section class="step-panel" id="panel-qa">
+        <div class="panel-card">
+          <div class="qa-header">
+            <div>
+              <h2>Review &amp; Confirm</h2>
+              <p class="subtext" id="qa-summary-text"></p>
+              <p class="alert alert-error" id="qa-geocode-warn" hidden style="margin-top:8px;font-size:13px"></p>
+            </div>
+            <div class="qa-actions-top">
+              <button class="btn btn-outline" id="btn-back-upload">← Re-upload</button>
+              <button class="btn btn-primary" id="btn-confirm">
+                ✓ Confirm &amp; Add to Map
+              </button>
+            </div>
+          </div>
+
+          <!-- Detected banners — one logo + offer per banner -->
+          <div class="banners-detected" id="banners-box" hidden>
+            <div class="banners-header">
+              <div>
+                <label>Banners</label>
+                <small id="banners-help">Set a logo and offer for each banner. Saved values are pre-filled.</small>
+              </div>
+              <label class="btn btn-outline banners-fill-all-btn" id="banners-fill-all-label" title="Upload one logo and instantly apply it to every banner">
+                <span id="banners-fill-all-text">Auto-fill all with one logo</span>
+                <input type="file" id="banners-fill-all-input" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,application/pdf,.pdf" hidden />
+              </label>
+            </div>
+            <div class="banners-bulk-bar" id="banners-bulk-bar" hidden>
+              <input
+                type="text"
+                id="banners-bulk-name"
+                class="banners-bulk-input"
+                placeholder="Type one brand name to apply to all banners…"
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-outline banners-bulk-apply" id="banners-bulk-apply">
+                Apply to all
+              </button>
+            </div>
+            <div id="banners-list" class="banners-list"></div>
+          </div>
+
+          <!-- Legacy hidden inputs kept so older client code referencing them doesn't crash. -->
+          <textarea id="offer-detected" hidden></textarea>
+          <div class="offer-detected" id="offer-box" hidden></div>
+
+          <!-- Tabs -->
+          <div class="tabs" id="qa-tabs">
+            <button class="tab active" data-tab="flagged">
+              🚩 Flagged <span class="badge" id="badge-flagged">0</span>
+            </button>
+            <button class="tab" data-tab="sample">
+              🔍 5% QA Sample <span class="badge" id="badge-sample">0</span>
+            </button>
+            <button class="tab" data-tab="all">
+              📋 All Stores <span class="badge" id="badge-all">0</span>
+            </button>
+          </div>
+
+          <!-- Flagged tab -->
+          <div class="tab-panel active" id="tab-flagged">
+            <div id="flagged-empty" class="empty-state" hidden>
+              <span>🎉</span>
+              <p>No flags! All stores geocoded cleanly.</p>
+            </div>
+            <table class="qa-table" id="flagged-table" hidden>
+              <thead>
+                <tr>
+                  <th style="width:32px"></th>
+                  <th>Parsed Banner</th>
+                  <th>Store Name</th>
+                  <th>Address (editable)</th>
+                  <th>Flag</th>
+                  <th>Coordinates</th>
+                  <th style="width:80px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="flagged-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Sample tab -->
+          <div class="tab-panel" id="tab-sample">
+            <p class="subtext" style="margin-bottom:12px">
+              Random 5% sample of successfully geocoded stores. Spot-check these on the map before confirming.
+            </p>
+            <table class="qa-table" id="sample-table">
+              <thead>
+                <tr>
+                  <th style="width:32px"></th>
+                  <th>Store Name</th>
+                  <th>Parsed Address</th>
+                  <th>Geocoded As</th>
+                  <th>Confidence</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="sample-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- All stores tab -->
+          <div class="tab-panel" id="tab-all">
+            <div class="table-toolbar">
+              <input type="text" id="all-search" placeholder="Filter stores…" class="table-search" />
+              <span id="all-count" class="store-count"></span>
+            </div>
+            <table class="qa-table" id="all-table">
+              <thead>
+                <tr>
+                  <th style="width:32px">
+                    <input type="checkbox" id="select-all-cb" title="Select all" />
+                  </th>
+                  <th>Parsed Banner</th>
+                  <th>Store Name</th>
+                  <th>Address</th>
+                  <th>State</th>
+                  <th>Confidence</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="all-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="qa-footer">
+            <button class="btn btn-outline" id="btn-deselect-flagged">Deselect All Flagged</button>
+            <button class="btn btn-primary" id="btn-confirm-2">
+              ✓ Confirm &amp; Add to Map
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STEP 4: Done ── -->
+      <section class="step-panel" id="panel-done">
+        <div class="panel-card center-panel">
+          <div class="done-icon">🗺️</div>
+          <h2 id="done-title">Stores Added!</h2>
+          <p class="subtext" id="done-subtitle"></p>
+          <div class="done-actions">
+            <a href="/" class="btn btn-primary">View Map</a>
+            <button class="btn btn-outline" id="btn-ingest-another">Ingest Another File</button>
+          </div>
+        </div>
+      </section>
+      </section>
+
+      <section class="workspace-panel" id="workspace-history" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="history-header">
+            <div>
+              <h2>Historical Uploads</h2>
+              <p class="subtext">Open prior uploads to refine stores, offers, and logos without re-ingesting.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn btn-outline" id="history-normalize-names-btn" type="button" title="Set every store's name to match its banner name across all uploads">Sync all store names to banner</button>
+              <button class="btn btn-outline" id="history-refresh-btn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div id="history-error" class="alert alert-error" hidden></div>
+          <div id="history-notice" class="alert alert-success" hidden role="status"></div>
+
+          <div class="history-grid">
+            <div class="history-list">
+              <div class="table-toolbar history-list-toolbar">
+                <input type="text" id="history-search" class="table-search" placeholder="Search retailer or filename..." />
+                <button type="button" class="btn btn-outline" id="history-sort-gaps-btn" title="Order uploads with the most missing address fields first">
+                  Sort by address gaps
+                </button>
+                <button type="button" class="btn btn-outline" id="history-geocode-gaps-btn" disabled title="Open an upload first">
+                  Geocode gaps
+                </button>
+              </div>
+              <table class="qa-table" id="history-table">
+                <thead>
+                  <tr>
+                    <th>Uploaded</th>
+                    <th>Retailer</th>
+                    <th>Source File</th>
+                    <th>Stores</th>
+                    <th title="Count of stores missing state, ZIP, or city (shown as state / ZIP / city)">Addr. gaps</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+              <div id="history-empty" class="empty-state" hidden>
+                <span>📦</span>
+                <p>No historical uploads yet.</p>
+              </div>
+            </div>
+
+            <div class="history-detail" id="history-detail" hidden>
+              <div class="history-detail-meta">
+                <div class="history-detail-top">
+                  <div class="history-detail-titles">
+                    <h3 id="history-detail-title">Upload details</h3>
+                    <p id="history-detail-subtitle" class="subtext"></p>
+                  </div>
+                  <button type="button" class="btn btn-outline" id="history-detail-close">← All uploads</button>
+                </div>
+                <div class="history-retailer-edit">
+                  <label for="history-retailer-input">Umbrella retailer</label>
+                  <div class="history-retailer-edit-row">
+                    <input type="text" id="history-retailer-input" class="table-search" autocomplete="organization" />
+                    <button type="button" class="btn btn-primary" id="history-retailer-save">Save retailer</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="history-detail-body">
+              <div class="history-section">
+                <div class="banners-header">
+                  <div><h4 style="margin:0">Banners, Offers, and Logos</h4></div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <input type="text" id="history-fill-all-name-input" class="table-search" placeholder="Auto-fill store name…" style="max-width:180px" autocomplete="off" />
+                    <button type="button" class="btn btn-outline" id="history-fill-all-name-btn" title="Set this store name on every banner in this upload">Apply to all</button>
+                    <label class="btn btn-outline banners-fill-all-btn" id="history-fill-all-label" title="Upload one logo and apply it to every banner in this upload">
+                      <span id="history-fill-all-text">Auto-fill all with one logo</span>
+                      <input type="file" id="history-fill-all-input" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,application/pdf,.pdf" hidden />
+                    </label>
+                  </div>
+                </div>
+                <div id="history-banners-list" class="banners-list"></div>
+              </div>
+
+              <div class="history-section">
+                <div class="table-toolbar history-stores-toolbar">
+                  <h4>Stores in this upload</h4>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <input type="text" id="history-store-search" class="table-search" placeholder="Filter stores..." autocomplete="off" />
+                    <input type="text" id="history-bulk-rename-input" class="table-search" placeholder="Rename filtered to..." autocomplete="off" style="max-width:180px" />
+                    <button type="button" class="btn btn-outline" id="history-bulk-rename-btn" title="Rename all currently filtered stores to the name above">Apply to filtered</button>
+                  </div>
+                </div>
+                <div class="history-stores-wrap">
+                  <table class="qa-table qa-table--history-stores" id="history-stores-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Store name</th>
+                        <th scope="col">Original (from file)</th>
+                        <th scope="col">Address</th>
+                        <th scope="col">City</th>
+                        <th scope="col">State</th>
+                        <th scope="col">ZIP</th>
+                        <th scope="col"><span class="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="history-stores-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="ingest.js"></script>
+  </body>
+</html>

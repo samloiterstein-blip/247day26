@@ -1,0 +1,207 @@
+/* ── Media Kits Styles — extends ingest.css ── */
+
+.media-kits-main {
+  max-width: 1100px;
+}
+
+.media-kits-main .panel-card + .panel-card {
+  margin-top: 24px;
+}
+
+/* Kit + template picker grids */
+.mk-template-grid,
+.mk-kit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.mk-templates-empty {
+  grid-column: 1 / -1;
+  padding: 28px 16px;
+  border: 1px dashed var(--nacs-border);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--nacs-text-muted);
+  background: var(--nacs-surface-subtle);
+  font-size: 14px;
+}
+
+.mk-template,
+.mk-kit {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  border: 2px solid var(--nacs-border);
+  border-radius: 10px;
+  background: var(--nacs-surface);
+  padding: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+
+.mk-template:hover,
+.mk-kit:hover {
+  border-color: var(--day-orange);
+}
+
+.mk-template input[type="radio"],
+.mk-kit input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mk-template.selected,
+.mk-kit.selected {
+  border-color: var(--day-red);
+  box-shadow: 0 0 0 2px rgba(221, 47, 40, 0.18);
+}
+
+.mk-template-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 628;
+  object-fit: contain;
+  background: var(--nacs-surface-subtle);
+  border-radius: 6px;
+}
+
+.mk-template-name {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--nacs-text-muted);
+  text-align: center;
+  word-break: break-all;
+}
+
+.mk-kit-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.mk-kit-name {
+  font-size: 12px;
+  color: var(--nacs-text);
+  word-break: break-all;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mk-kit-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--day-red);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mk-templates-hint {
+  margin-top: 10px;
+  display: block;
+  color: var(--nacs-text-muted);
+}
+
+.mk-templates-hint code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* Preview header (title + ZIP download in a row) */
+.mk-preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.mk-preview-header h2 {
+  margin: 0;
+}
+
+/* Preview grid — every page in the kit */
+.mk-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.mk-preview-tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nacs-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--nacs-surface);
+}
+
+/* Preview frame — fixed 1200x628 aspect ratio, scales down on small screens */
+.mk-preview-frame {
+  width: 100%;
+  aspect-ratio: 1200 / 628;
+  background: var(--nacs-surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mk-preview-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mk-preview-tile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--nacs-text-muted);
+  border-top: 1px solid var(--nacs-border);
+  background: var(--nacs-surface-subtle);
+}
+
+/* Plain link-style helper used by Remove logo button */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--day-red);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  color: var(--day-red-dark);
+}
+
+/* Loading state for the generate button */
+.btn[aria-busy="true"] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.mk-logo-file-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--nacs-text-muted);
+  line-height: 1.4;
+}

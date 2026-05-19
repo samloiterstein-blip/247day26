@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DD2F28" />
+    <title>Media Kits — 24/7 Response Dashboard</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="/Logo%20%26%20Brand/Favicon.png"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ingest.css" />
+    <link rel="stylesheet" href="media-kits.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-lockup">
+          <img
+            class="brand-logo"
+            src="/Logo%20%26%20Brand/Response%20Relief%20Logo%20CLEAR.png"
+            width="400"
+            height="72"
+            alt="NACS Foundation Response Relief"
+          />
+          <div class="brand-text">
+            <span class="brand-product-title">Response Dashboard</span>
+          </div>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/">Map</a>
+          <a href="/analytics">Analytics</a>
+          <a href="/ingest">Data Ingestion</a>
+          <a href="/media-kits" class="active">Media Kits</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="ingest-main media-kits-main">
+      <section class="panel-card">
+        <h2>Media Kits</h2>
+        <p class="subtext">
+          Upload your logo to generate a full campaign-ready kit. Every page in the chosen kit gets your logo composited onto it.
+        </p>
+
+        <form id="mk-form" novalidate>
+          <div class="form-group">
+            <label>Choose a kit</label>
+            <div id="mk-kits" class="mk-kit-grid" aria-live="polite">
+              <div class="mk-templates-empty">Loading kits…</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mk-logo">Logo file</label>
+            <input
+              type="file"
+              id="mk-logo"
+              name="logo"
+              accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp,image/gif,image/tiff,image/bmp,image/heic,image/heif,application/pdf,.pdf"
+            />
+            <small>PNG, JPG, JPEG, SVG, WebP, GIF, PDF (first page), TIFF, BMP, or HEIC · Max 10 MB · transparent PNGs supported.</small>
+            <div class="logo-preview-wrap" id="mk-logo-preview-wrap" hidden>
+              <img id="mk-logo-preview" alt="Logo preview" hidden />
+              <p class="mk-logo-file-note" id="mk-logo-file-note" hidden></p>
+              <button type="button" class="link-btn" id="mk-logo-clear">Remove logo</button>
+            </div>
+          </div>
+
+          <div id="mk-error" class="alert alert-error" hidden></div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="mk-generate-btn"
+              disabled
+            >
+              Generate Graphic
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel-card mk-preview-card" id="mk-preview-card" hidden>
+        <div class="mk-preview-header">
+          <div>
+            <h2>Preview</h2>
+            <p class="subtext" id="mk-preview-summary">Final 1200×628 graphics.</p>
+          </div>
+          <button
+            type="button"
+            id="mk-download-zip"
+            class="btn btn-primary"
+            hidden
+          >
+            Download Kit (ZIP)
+          </button>
+        </div>
+        <div class="mk-preview-grid" id="mk-preview-grid"></div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="media-kits.js"></script>
+  </body>
+</html>

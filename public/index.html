@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#DD2F28" />
+    <title>24/7 Response Dashboard</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="/Logo%20%26%20Brand/Favicon.png"
+    />
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <!-- Leaflet MarkerCluster CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Header — Response Relief logo (Logo & Brand) -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-lockup">
+          <img
+            class="brand-logo"
+            src="/Logo%20%26%20Brand/Response%20Relief%20Logo%20CLEAR.png"
+            width="400"
+            height="72"
+            alt="NACS Foundation Response Relief"
+          />
+          <div class="brand-text">
+            <span class="brand-product-title">Response Dashboard</span>
+          </div>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/" class="active">Map</a>
+          <a href="/analytics">Analytics</a>
+          <a href="/ingest">Data Ingestion</a>
+          <a href="/media-kits">Media Kits</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search by store name or address…"
+      />
+      <select id="brand-select">
+        <option value="">Filter by store brand</option>
+      </select>
+      <select id="state-select">
+        <option value="">Filter by U.S. state</option>
+      </select>
+      <div class="near-me-wrap">
+        <span id="near-me-status" class="near-me-status" role="status" aria-live="polite">Finding your location…</span>
+        <button type="button" id="near-me-retry" class="near-me-retry" hidden>
+          Try location again
+        </button>
+      </div>
+      <div class="store-count-wrap">
+        <span id="store-count" class="store-count"></span>
+        <span id="store-count-sub" class="store-count-sub"></span>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div id="map-container">
+      <div id="map"></div>
+    </div>
+
+    <!-- 24/7 Day Info -->
+    <section class="info-section">
+      <div class="info-content">
+        <h2>24/7 Day — Honoring Local Heroes</h2>
+        <p>
+          Held every July 24, 24/7 Day is the NACS Foundation’s signature
+          campaign celebrating first responders, medical personnel, 911
+          professionals, and Red Cross volunteers. Convenience stores across
+          America unite in recognizing those who work around the clock to serve
+          our communities and help ensure people don’t face emergencies alone.
+        </p>
+        <p>
+          The annual event helps raise awareness and donations for the urgent
+          humanitarian needs of the American Red Cross and spotlights our
+          industry's important role in supporting local heroes and the
+          communities we serve.
+        </p>
+        <p>
+          Emergencies don't take a break. Helping people during crises is at the
+          heart of the Red Cross mission, and the need is constant, considering
+          that more than 30,000 people a day on average receive Red Cross
+          support — whether they need lifesaving blood, relief after a disaster,
+          support with the challenges of military life, skills that save lives or
+          international humanitarian aid.
+        </p>
+        <p>
+          And when communities need essentials, c-stores are there too, often
+          among the only retailers that remain open in a crisis.
+        </p>
+        <a
+          href="https://www.redcross.org/donate/cm/nacs-pub.html/"
+          target="_blank"
+          class="donate-btn"
+          >Donate to the Red Cross</a
+        >
+      </div>
+    </section>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script src="app.js"></script>
+  </body>
+</html>
